@@ -127,7 +127,10 @@ cat > trust-policy.json <<EOF
       "Action": "sts:AssumeRoleWithWebIdentity",
       "Condition": {
         "StringLike": {
-          "token.actions.githubusercontent.com:sub": "repo:${GITHUB_REPO}:*"
+          "token.actions.githubusercontent.com:sub": [
+            "repo:${GITHUB_REPO}:*",
+            "repo:${GITHUB_REPO%/*}@*/${GITHUB_REPO#*/}@*:*"
+          ]
         }
       }
     }
@@ -141,6 +144,8 @@ cat trust-policy.json
 ```
 
 **What this does:** Allows GitHub Actions from your repository to assume this IAM role using OIDC tokens (no AWS keys needed!)
+
+**Note:** The second `repo:` line is an addition to the video. For repositories created after July 15, 2026, GitHub adds ID numbers to the owner and repository names (`repo:owner@123/repo-name@456`), and this line matches them.
 
 ---
 
@@ -207,7 +212,7 @@ aws iam list-open-id-connect-providers
 ## Step-03: Configure GitHub Actions Workflow
 
 ### Step-03-00: Create GitHub Repository and Copy Files
-- **Repo Name:** aws-devops-github-actions-ecr-argocd2
+- **Repo Name:** aws-devops-github-actions-ecr-argocd3
 - **COPY FILES:** COPY ALL FILES FROM `**github-files**` directory
 
 
